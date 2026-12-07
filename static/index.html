@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompt Architect — Arquitecto y Auditor de Doble Check</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <!-- LOGIN OVERLAY -->
+  <div id="loginView" class="login-overlay hidden">
+    <form id="loginForm" class="login-card">
+      <div class="login-brand">
+        <span class="brand-icon">⚡</span>
+        <div>
+          <h1>Prompt Architect</h1>
+          <p>Arquitecto de Prompts &amp; Auditor de Doble Check</p>
+        </div>
+      </div>
+      <label for="loginPassword">Contraseña de acceso</label>
+      <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Introduce APP_PASSWORD..." required />
+      <div id="loginError" class="form-error hidden"></div>
+      <button type="submit" class="btn btn-primary btn-full">Entrar</button>
+    </form>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appShell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-icon">⚡</span>
+        <span class="brand-title">Prompt Architect</span>
+        <select id="projectSelect" class="project-select" aria-label="Proyecto activo"></select>
+        <button id="btnEditProject" class="btn btn-ghost btn-sm" title="Editar perfil e invariantes del proyecto">✏️ Perfil</button>
+        <button id="btnNewProject" class="btn btn-ghost btn-sm" title="Crear nuevo perfil de proyecto">+ Proyecto</button>
+      </div>
+      <div class="topbar-right">
+        <div id="usageBadge" class="usage-badge" title="Tokens consumidos este mes (entrada / salida / razonamiento)">
+          📊 <span id="usageTokens">0</span> tokens mes
+        </div>
+        <button id="btnSettings" class="btn btn-ghost btn-sm" title="Configurar modelos Gemini en caliente">⚙️ Ajustes</button>
+        <button id="btnLogout" class="btn btn-ghost btn-sm" title="Cerrar sesión">Salir</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-actions">
+          <button id="btnNewThreadGen" class="btn btn-primary btn-full">+ Nuevo hilo (Fase 1)</button>
+          <button id="btnNewThreadAudit" class="btn btn-secondary btn-full">🔍 Directo a Fase 2</button>
+        </div>
+        <div class="sidebar-section-title">Hilos del proyecto</div>
+        <div id="threadList" class="thread-list"></div>
+      </aside>
+
+      <!-- MAIN PANEL -->
+      <main class="main-panel">
+        <div id="emptyState" class="empty-state">
+          <div class="empty-card">
+            <h2>Selecciona un hilo o inicia uno nuevo</h2>
+            <p>
+              <strong>Fase 1 (Generador):</strong> transforma tu petición y capturas (<code>Ctrl + V</code>) en un prompt estructurado con invariantes y guardarraíles.<br />
+              <strong>Fase 2 (Doble Check):</strong> audita sin complacencia la respuesta de Antigravity y genera el siguiente prompt quirúrgico.
+            </p>
+            <div class="empty-actions">
+              <button id="btnEmptyGen" class="btn btn-primary">+ Empezar en Fase 1</button>
+              <button id="btnEmptyAudit" class="btn btn-secondary">🔍 Empezar directo en Fase 2</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="threadWorkspace" class="thread-workspace hidden">
+          <!-- THREAD HEADER -->
+          <div class="thread-header">
+            <div class="thread-title-row">
+              <input id="threadTitleInput" class="thread-title-input" type="text" placeholder="Título del hilo..." />
+              <span id="threadMetaBadge" class="meta-badge"></span>
+              <button id="btnDeleteThread" class="btn btn-danger btn-xs" title="Eliminar hilo">🗑️ Eliminar</button>
+            </div>
+            <div class="guardrails-bar" id="guardrailsBar"></div>
+          </div>
+
+          <!-- TIMELINE -->
+          <div id="turnsTimeline" class="turns-timeline"></div>
+
+          <!-- COMPOSER -->
+          <div class="composer">
+            <div class="composer-tabs">
+              <button id="tabPhase1" class="tab-btn active" data-phase="generate">1. Generador de Prompts</button>
+              <button id="tabPhase2" class="tab-btn" data-phase="audit">2. Doble Check / Auditoría</button>
+              <div class="composer-model-wrap">
+                <label for="turnModelOverride">Modelo:</label>
+                <input id="turnModelOverride" list="modelsDatalist" class="model-input-sm" placeholder="Por defecto (Ajustes)" />
+                <datalist id="modelsDatalist"></datalist>
+              </div>
+            </div>
+
+            <!-- FASE 1 FORM -->
+            <div id="panelPhase1" class="composer-body">
+              <textarea
+                id="genInput"
+                rows="4"
+                placeholder="Describe qué quieres hacer... Puedes pegar capturas directamente con Ctrl + V. Pulsa Ctrl + Enter para generar."
+              ></textarea>
+              <div id="genPreviews" class="image-previews"></div>
+              <div class="composer-footer">
+                <div class="composer-hint">
+                  <label class="file-btn">
+                    📎 Adjuntar captura
+                    <input id="genFileInput" type="file" accept="image/*" multiple hidden />
+                  </label>
+                  <span>Soporta <code>Ctrl + V</code> (auto WebP 1600px) · <code>Ctrl + Enter</code> para enviar</span>
+                </div>
+                <button id="btnRunGenerate" class="btn btn-primary">⚡ Generar Prompt</button>
+              </div>
+            </div>
+
+            <!-- FASE 2 FORM -->
+            <div id="panelPhase2" class="composer-body hidden">
+              <details id="auditPromptDetails" class="audit-prompt-details">
+                <summary>Prompt enviado a Antigravity (opcional si ya existe turno previo; editable)</summary>
+                <textarea
+                  id="auditPromptUsed"
+                  rows="3"
+                  placeholder="Pega aquí el prompt que enviaste a Antigravity (si entraste directo a Fase 2 o si lo modificaste manualmente)..."
+                ></textarea>
+              </details>
+              <textarea
+                id="auditResponseInput"
+                rows="5"
+                placeholder="Pega aquí la respuesta de Antigravity (resumen, comandos, YAML/JS/TS, logs) o pega capturas con Ctrl + V. Pulsa Ctrl + Enter para auditar."
+              ></textarea>
+              <input
+                id="auditUserNotes"
+                type="text"
+                class="notes-input"
+                placeholder="Notas opcionales para el auditor (ej: 'Verifica especialmente si tocó el piso Planetas o dejó tokens')..."
+              />
+              <div id="auditPreviews" class="image-previews"></div>
+              <div class="composer-footer">
+                <div class="composer-hint">
+                  <label class="file-btn">
+                    📎 Adjuntar captura
+                    <input id="auditFileInput" type="file" accept="image/*" multiple hidden />
+                  </label>
+                  <span>Soporta <code>Ctrl + V</code> (auto WebP 1600px) · <code>Ctrl + Enter</code> para auditar</span>
+                </div>
+                <button id="btnRunAudit" class="btn btn-primary">🔍 Ejecutar Doble Check</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR / CREAR PROYECTO -->
+  <div id="projectModal" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="projectModalTitle">Editar Perfil de Proyecto</h3>
+        <button class="btn btn-ghost btn-xs modal-close" data-close="projectModal">✕</button>
+      </div>
+      <form id="projectForm" class="modal-body">
+        <input type="hidden" id="projId" />
+        <label>Nombre del proyecto</label>
+        <input id="projName" type="text" required />
+        <label>Descripción breve</label>
+        <input id="projDesc" type="text" />
+        <label>Stack y despliegue</label>
+        <input id="projStack" type="text" />
+        <label>Invariantes críticas (se inyectan en Generador y Auditor)</label>
+        <textarea id="projInvariants" rows="8" placeholder="- Regla crítica 1&#10;- Regla crítica 2..."></textarea>
+        <label>Guardarraíles por defecto al crear hilos</label>
+        <div id="projDefaultGuardrails" class="guardrails-grid"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost modal-close" data-close="projectModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Perfil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: AJUSTES DE MODELOS EN CALIENTE -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ Ajustes de Modelos Gemini (en caliente)</h3>
+        <button class="btn btn-ghost btn-xs modal-close" data-close="settingsModal">✕</button>
+      </div>
+      <form id="settingsForm" class="modal-body">
+        <p class="help-text">
+          Los cambios se guardan en SQLite (<code>app_settings</code>) y aplican al instante sin reconstruir el contenedor.
+          Por defecto ambos usan <code>gemini-2.5-flash</code> para operar en el nivel gratuito de AI Studio sin errores 429.
+        </p>
+        <label>Modelo Fase 1 — Generador de Prompts</label>
+        <input id="setGenModel" list="modelsDatalist" type="text" required />
+        <label>Thinking budget Fase 1 (tokens, 0 para desactivar)</label>
+        <input id="setGenBudget" type="number" min="0" max="24576" step="256" required />
+        <label>Modelo Fase 2 — Auditor (Doble Check)</label>
+        <input id="setAudModel" list="modelsDatalist" type="text" required />
+        <label>Thinking budget Fase 2 (tokens, 0 para desactivar)</label>
+        <input id="setAudBudget" type="number" min="0" max="24576" step="256" required />
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost modal-close" data-close="settingsModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Ajustes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+services:
+  prompt-architect:
+    build: .
+    container_name: prompt-architect
+    restart: unless-stopped
+    ports:
+      - "8088:8088"
+    env_file:
+      - .env
+    volumes:
+      - /home/roberto/data/prompt-architect-db:/app/db
+      - /mnt/d/Docker/prompt-architect/data:/app/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
