@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 APP_PASSWORD = os.getenv("APP_PASSWORD", "").strip()

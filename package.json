@@ -1,6 +1,6 @@
 {
-  "name": "prompt-architect",
-  "version": "1.0.0",
+  "name": "prompter",
+  "version": "1.0.1",
   "private": true,
-  "description": "Microservicio Docker en OMEN: Arquitecto de Prompts y Auditor de Doble Check con Gemini API y SQLite"
+  "description": "Prompter — Microservicio Docker en OMEN: Arquitecto de Prompts y Auditor de Doble Check con Gemini API y SQLite"
 }

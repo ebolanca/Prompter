@@ -39,7 +39,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Prompt Architect", version=APP_VERSION, lifespan=lifespan)
+app = FastAPI(title="Prompter", version=APP_VERSION, lifespan=lifespan)
 
 
 # --- Autenticación por cookie firmada (adaptativa HTTP/HTTPS) ---
