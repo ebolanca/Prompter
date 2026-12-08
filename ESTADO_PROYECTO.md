@@ -1,5 +1,5 @@
 # Estado del Proyecto: Prompter
-> Última actualización: 2026-12-08 08:02 | Versión: v1.0.2 | Rama: main
+> Última actualización: 2026-12-08 08:22 | Versión: v1.0.3 | Rama: main
 
 ## 1. Resumen y Arquitectura (Estable)
 - **Propósito:** Microservicio web propio en Docker (OMEN) que actúa como Arquitecto de Prompts (Fase 1) y Auditor de Doble Check (Fase 2) con memoria por hilo y perfiles de proyecto editables.
@@ -16,7 +16,7 @@
 - 2026-12-07 (`v1.0.1`): Proyecto renombrado oficialmente a `Prompter` en GitHub (`ebolanca/Prompter`), MSI, OMEN (`/mnt/d/03_Trabajo/Prompter`, `/mnt/d/Docker/prompter`, `/home/roberto/data/prompter-db`) y `Dashboard_Global`.
 
 ## 3. Estado Actual (Prod / Local)
-- **Funcionando:** `v1.0.2` sincronizada en `main...origin/main`, desplegada y saludable (`healthy`) en OMEN (`prompter`, puerto `8088`), accesible por LAN (`http://192.168.1.39:8088`), Tailscale HTTPS (`https://portatil-omen.taila21332.ts.net:8443`) y desde `Dashboard_Global` (`http://portatil-omen:8088`). Incluye botón cliente `📋 Expediente Gemini 4` en la barra del hilo.
+- **Funcionando:** `v1.0.3` sincronizada en `main...origin/main`, desplegada y saludable (`healthy`) en OMEN (`prompter`, puerto `8088`), accesible por LAN (`http://192.168.1.39:8088`), Tailscale HTTPS (`https://portatil-omen.taila21332.ts.net:8443`) y desde `Dashboard_Global` (`http://portatil-omen:8088`). Backup diario SQLite `.backup()` configurado en cron `04:15` (`/home/roberto/scripts/backup_prompter_db.py` → `/mnt/d/Docker/prompter/data/prompter_backup.db`). Incluye botón cliente `📋 Expediente Gemini 4` con delimitadores Markdown dinámicos (`wrapCodeBlock`).
 - **Errores conocidos / Deuda:** Ninguno registrado actualmente.
 
 ## 4. Próximos Pasos (Pendiente)
@@ -24,5 +24,5 @@
 
 ## 5. Última Sesión (Contexto de Reanudación)
 - **Hecho:**
-  - `v1.0.2`: Añadido botón `📋 Expediente Gemini 4` en frontend (`static/index.html`, `static/css/app.css`, `static/js/app.js`, sin tocar backend) para copiar al portapapeles el expediente Markdown completo del hilo (proyecto, invariantes, objetivo, guardarraíles, turnos y borrador de Fase 2) con fallback HTTP LAN y toast de confirmación.
-- **Punto exacto donde se dejó:** Working tree limpio en `main` (`v1.0.2`) en MSI y OMEN; contenedor `prompter` operativo y verificado.
+  - `v1.0.3`: Verificada integridad del contenedor `prompter`, volumen NVMe, Tailscale `:8443`, ausencia de directorios residuales y `Dashboard_Global`; configurado cron `04:15` de backup SQLite atómico (`backup_prompter_db.py`) con prueba manual OK; blindados bloques de código en `buildGeminiExpediente()` con `wrapCodeBlock()` (≥4 backticks si el contenido incluye triple backtick).
+- **Punto exacto donde se dejó:** Working tree limpio en `main` (`v1.0.3`) en MSI y OMEN; contenedor `prompter` operativo, respaldado y verificado.

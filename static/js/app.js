@@ -99,6 +99,15 @@ async function copyText(text, successMsg = "Copiado al portapapeles") {
   }
 }
 
+function wrapCodeBlock(content, lang = "markdown") {
+  const clean = String(content || "").trim();
+  const matches = clean.match(/`+/g) || [];
+  const maxRun = matches.reduce((max, m) => Math.max(max, m.length), 0);
+  const fenceLen = maxRun >= 3 ? maxRun + 1 : 3;
+  const fence = "`".repeat(fenceLen);
+  return `${fence}${lang}\n${clean}\n${fence}`;
+}
+
 function buildGeminiExpediente() {
   const thread = state.currentThread;
   if (!thread) return "";
@@ -150,11 +159,11 @@ function buildGeminiExpediente() {
       }
 
       if (turn.generated_prompt) {
-        lines.push("**Prompt enviado a Antigravity:**", "```markdown", turn.generated_prompt.trim(), "```", "");
+        lines.push("**Prompt enviado a Antigravity:**", wrapCodeBlock(turn.generated_prompt, "markdown"), "");
       }
 
       if (turn.antigravity_response) {
-        lines.push("**Respuesta de Antigravity:**", turn.antigravity_response.trim(), "");
+        lines.push("**Respuesta de Antigravity:**", wrapCodeBlock(turn.antigravity_response, "markdown"), "");
       }
 
       if (turn.phase === "audit" && turn.audit_verdict_md) {
@@ -162,7 +171,7 @@ function buildGeminiExpediente() {
       }
 
       if (turn.phase === "audit" && turn.next_prompt) {
-        lines.push("**Siguiente prompt generado en auditoría previa:**", "```markdown", turn.next_prompt.trim(), "```", "");
+        lines.push("**Siguiente prompt generado en auditoría previa:**", wrapCodeBlock(turn.next_prompt, "markdown"), "");
       }
     });
   }
@@ -174,10 +183,10 @@ function buildGeminiExpediente() {
   if (draftResponse || draftPrompt) {
     lines.push("", "### Borrador actual en Fase 2 (sin enviar aún)");
     if (draftPrompt) {
-      lines.push("**Prompt enviado a Antigravity:**", "```markdown", draftPrompt, "```", "");
+      lines.push("**Prompt enviado a Antigravity:**", wrapCodeBlock(draftPrompt, "markdown"), "");
     }
     if (draftResponse) {
-      lines.push("**Respuesta de Antigravity pegada:**", draftResponse, "");
+      lines.push("**Respuesta de Antigravity pegada:**", wrapCodeBlock(draftResponse, "markdown"), "");
     }
     if (draftNotes) {
       lines.push("**Notas adicionales:**", draftNotes, "");
