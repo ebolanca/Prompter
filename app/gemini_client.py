@@ -1,11 +1,16 @@
 import asyncio
 import json
+import time
 from typing import Literal
 from pydantic import BaseModel, Field
 from google import genai
 from google.genai import types
 from fastapi import HTTPException
-from app.config import GEMINI_API_KEY, estimate_cost_usd
+from app.config import GEMINI_API_KEY, RETIRED_MODELS, SUGGESTED_MODELS, estimate_cost_usd
+
+_MODELS_CACHE_TTL = 300.0
+_MODELS_CACHE: dict = {"ts": 0.0, "models": [], "source": "fallback"}
+_NON_TEXT_TOKENS = ("embedding", "tts", "audio", "image", "robotics", "computer-use", "live")
 
 
 class AuditOutput(BaseModel):
@@ -69,7 +74,7 @@ def _call_generate_sync(
         "system_instruction": system_prompt,
         "temperature": 0.3,
     }
-    if thinking_budget >= 0 and "2.5" in model:
+    if thinking_budget > 0:
         cfg_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=thinking_budget)
 
     try:
@@ -117,7 +122,7 @@ def _call_audit_sync(
         "response_mime_type": "application/json",
         "response_schema": AuditOutput,
     }
-    if thinking_budget >= 0 and "2.5" in model:
+    if thinking_budget > 0:
         cfg_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=thinking_budget)
 
     try:
@@ -182,3 +187,56 @@ async def audit_response_async(
     return await asyncio.to_thread(
         _call_audit_sync, model, system_prompt, audit_payload_text, images, thinking_budget
     )
+
+
+def _list_models_sync() -> dict:
+    now = time.time()
+    if _MODELS_CACHE["models"] and (now - _MODELS_CACHE["ts"]) < _MODELS_CACHE_TTL:
+        return {"models": list(_MODELS_CACHE["models"]), "source": _MODELS_CACHE["source"]}
+
+    if not GEMINI_API_KEY:
+        return {"models": list(SUGGESTED_MODELS), "source": "fallback"}
+
+    try:
+        client = _get_client()
+        found: list[str] = []
+        seen: set[str] = set()
+        for m in client.models.list():
+            raw_name = str(getattr(m, "name", "") or "").strip()
+            name = raw_name[7:] if raw_name.startswith("models/") else raw_name
+            if not name or name in seen or not name.startswith("gemini-"):
+                continue
+            if name in RETIRED_MODELS:
+                continue
+            lower = name.lower()
+            if any(tok in lower for tok in _NON_TEXT_TOKENS):
+                continue
+
+            actions = (
+                getattr(m, "supported_actions", None)
+                or getattr(m, "supported_generation_methods", None)
+                or []
+            )
+            if actions and not any(str(a).lower() == "generatecontent" for a in actions):
+                continue
+
+            seen.add(name)
+            found.append(name)
+
+        if not found:
+            return {"models": list(SUGGESTED_MODELS), "source": "fallback"}
+
+        prioritized = [m for m in SUGGESTED_MODELS if m in seen]
+        rest = sorted([m for m in found if m not in prioritized])
+        ordered = prioritized + rest
+
+        _MODELS_CACHE["ts"] = now
+        _MODELS_CACHE["models"] = ordered
+        _MODELS_CACHE["source"] = "api"
+        return {"models": list(ordered), "source": "api"}
+    except Exception:
+        return {"models": list(SUGGESTED_MODELS), "source": "fallback"}
+
+
+async def list_available_models_async() -> dict:
+    return await asyncio.to_thread(_list_models_sync)

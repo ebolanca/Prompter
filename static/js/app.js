@@ -1,5 +1,6 @@
 const state = {
   meta: null,
+  availableModels: [],
   projects: [],
   currentProjectId: null,
   threads: [],
@@ -309,7 +310,7 @@ async function bootstrap() {
       return;
     }
     showApp();
-    await loadMeta();
+    await Promise.all([loadMeta(), loadModels()]);
     await loadProjects();
   } catch (err) {
     showLogin();
@@ -326,19 +327,41 @@ async function loadMeta() {
     `${(m.output_tokens || 0).toLocaleString("es-ES")} out / ` +
     `${(m.thinking_tokens || 0).toLocaleString("es-ES")} thinking (${m.turns_count} turnos)`;
 
+  renderModelsDatalist();
+  updateModelPlaceholder();
+}
+
+function renderModelsDatalist() {
   const dl = $("modelsDatalist");
+  if (!dl) return;
   dl.innerHTML = "";
-  const models = new Set([
-    ...state.meta.suggested_models,
-    state.meta.settings.generator_model,
-    state.meta.settings.auditor_model,
-  ]);
+  const baseModels = state.availableModels.length
+    ? state.availableModels
+    : (state.meta?.suggested_models || []);
+  const models = new Set(
+    [
+      ...baseModels,
+      state.meta?.settings?.generator_model,
+      state.meta?.settings?.auditor_model,
+    ].filter(Boolean)
+  );
   models.forEach((name) => {
     const opt = document.createElement("option");
     opt.value = name;
     dl.appendChild(opt);
   });
-  updateModelPlaceholder();
+}
+
+async function loadModels() {
+  try {
+    const data = await api("/api/models");
+    if (Array.isArray(data?.models) && data.models.length) {
+      state.availableModels = data.models;
+    }
+  } catch (_) {
+    // Fallback silencioso a suggested_models de /api/meta
+  }
+  renderModelsDatalist();
 }
 
 function updateModelPlaceholder() {

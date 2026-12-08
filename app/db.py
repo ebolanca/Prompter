@@ -8,6 +8,7 @@ from app.config import (
     DEFAULT_AUDITOR_MODEL,
     DEFAULT_GENERATOR_THINKING_BUDGET,
     DEFAULT_AUDITOR_THINKING_BUDGET,
+    RETIRED_MODELS,
 )
 
 SCHEMA_SQL = """
@@ -183,6 +184,18 @@ async def init_db() -> None:
                 "INSERT OR IGNORE INTO app_settings (key, value) VALUES (?, ?)",
                 (key, value),
             )
+
+        # Migrar modelos retirados en instalaciones existentes
+        retired_placeholders = ",".join("?" for _ in RETIRED_MODELS)
+        retired_vals = tuple(RETIRED_MODELS)
+        await conn.execute(
+            f"UPDATE app_settings SET value = ? WHERE key = 'generator_model' AND value IN ({retired_placeholders})",
+            (DEFAULT_GENERATOR_MODEL, *retired_vals),
+        )
+        await conn.execute(
+            f"UPDATE app_settings SET value = ? WHERE key = 'auditor_model' AND value IN ({retired_placeholders})",
+            (DEFAULT_AUDITOR_MODEL, *retired_vals),
+        )
 
         cursor = await conn.execute("SELECT COUNT(*) AS cnt FROM projects")
         row = await cursor.fetchone()

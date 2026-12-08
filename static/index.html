@@ -93,7 +93,11 @@
               <div class="composer-model-wrap">
                 <label for="turnModelOverride">Modelo:</label>
                 <input id="turnModelOverride" list="modelsDatalist" class="model-input-sm" placeholder="Por defecto (Ajustes)" />
-                <datalist id="modelsDatalist"></datalist>
+                <datalist id="modelsDatalist">
+                  <option value="gemini-3.5-flash-lite"></option>
+                  <option value="gemini-3.5-flash"></option>
+                  <option value="gemini-3.5-pro"></option>
+                </datalist>
               </div>
             </div>
 
@@ -193,7 +197,7 @@
       <form id="settingsForm" class="modal-body">
         <p class="help-text">
           Los cambios se guardan en SQLite (<code>app_settings</code>) y aplican al instante sin reconstruir el contenedor.
-          Por defecto ambos usan <code>gemini-2.5-flash</code> para operar en el nivel gratuito de AI Studio sin errores 429.
+          Por defecto ambos usan <code>gemini-3.5-flash-lite</code> para operar en el nivel gratuito de AI Studio sin errores 429.
         </p>
         <label>Modelo Fase 1 — Generador de Prompts</label>
         <input id="setGenModel" list="modelsDatalist" type="text" required />

@@ -22,7 +22,11 @@ from app.config import (
     UPLOADS_DIR,
 )
 from app.db import get_db, get_settings, init_db
-from app.gemini_client import audit_response_async, generate_prompt_async
+from app.gemini_client import (
+    audit_response_async,
+    generate_prompt_async,
+    list_available_models_async,
+)
 from app.image_utils import save_optimized_image
 from app.prompts import build_auditor_system_prompt, build_generator_system_prompt
 
@@ -130,6 +134,11 @@ def _slugify(name: str) -> str:
 @app.get("/api/health")
 async def health():
     return {"status": "ok", "version": APP_VERSION}
+
+
+@app.get("/api/models")
+async def get_models():
+    return await list_available_models_async()
 
 
 @app.get("/api/auth/me")
