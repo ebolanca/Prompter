@@ -461,13 +461,20 @@ async function createNewThread(startPhase = "generate") {
   }
 }
 
+function scrollTimelineToBottom() {
+  const tl = $("turnsTimeline");
+  if (!tl) return;
+  requestAnimationFrame(() => {
+    tl.scrollTop = tl.scrollHeight;
+  });
+}
+
 async function openThread(threadId, scrollBottom = true) {
   state.currentThread = await api(`/api/threads/${threadId}`);
   renderThreadList();
   renderCurrentThread();
   if (scrollBottom) {
-    const tl = $("turnsTimeline");
-    tl.scrollTop = tl.scrollHeight;
+    scrollTimelineToBottom();
   }
 }
 
@@ -553,7 +560,7 @@ function renderTimeline() {
       bodyHtml = `
         <div>
           <div class="turn-section-label"><span>Petición original</span></div>
-          <div style="white-space:pre-wrap;">${escapeHtml(turn.user_input)}</div>
+          <div class="turn-user-input">${escapeHtml(turn.user_input)}</div>
           ${thumbsHtml ? `<div class="turn-thumbs" style="margin-top:8px;">${thumbsHtml}</div>` : ""}
         </div>
         <div>

@@ -1,5 +1,5 @@
 # Estado del Proyecto: Prompter
-> Última actualización: 2026-12-08 08:48 | Versión: v1.0.5 | Rama: main
+> Última actualización: 2026-12-08 09:11 | Versión: v1.0.5 | Rama: main
 
 ## 1. Resumen y Arquitectura (Estable)
 - **Propósito:** Microservicio web propio en Docker (OMEN) que actúa como Arquitecto de Prompts (Fase 1) y Auditor de Doble Check (Fase 2) con memoria por hilo y perfiles de proyecto editables.
@@ -24,5 +24,5 @@
 
 ## 5. Última Sesión (Contexto de Reanudación)
 - **Hecho:**
-  - `v1.0.5`: Ordenación alfabética de proyectos en `GET /api/projects` y selector `#projectSelect` (`localeCompare` español) fijando `+ Nuevo Proyecto` al final de la lista; añadida regla obligatoria de lectura previa de `ESTADO_PROYECTO.md` en `invariants_md` de los 15 proyectos y actualizado backup SQLite.
-- **Punto exacto donde se dejó:** Working tree limpio en `main` (`v1.0.5`) en MSI y OMEN; contenedor `prompter` operativo con 15 perfiles ordenados alfabéticamente, respaldados y verificados.
+  - `v1.0.5`: Ordenación alfabética de proyectos con `+ Nuevo Proyecto` al final; regla de lectura previa de `ESTADO_PROYECTO.md` en los 15 perfiles; corregido scroll vertical en `.turns-timeline` (`min-height: 0`, `overflow: hidden` en padres Flexbox, `flex-shrink: 0` en `.turn-card`, `padding-bottom: 28px`, `.turn-user-input` con `max-height: 180px` y autoscroll con `requestAnimationFrame`).
+- **Punto exacto donde se dejó:** Working tree limpio en `main` (`v1.0.5`) en MSI y OMEN; contenedor `prompter` operativo, con scroll vertical corregido, 15 perfiles ordenados alfabéticamente y respaldo verificado.
