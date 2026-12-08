@@ -72,13 +72,13 @@ function renderMarkdown(md) {
 }
 
 // Copia 1 clic con fallback para HTTP LAN (donde navigator.clipboard puede estar bloqueado)
-async function copyText(text) {
-  if (!text) return;
+async function copyText(text, successMsg = "Copiado al portapapeles") {
+  if (!text) return false;
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text);
-      showToast("Copiado al portapapeles");
-      return;
+      showToast(successMsg);
+      return true;
     }
   } catch (_) {}
   const ta = document.createElement("textarea");
@@ -88,13 +88,103 @@ async function copyText(text) {
   document.body.appendChild(ta);
   ta.select();
   try {
-    document.execCommand("copy");
-    showToast("Copiado al portapapeles");
+    const ok = document.execCommand("copy");
+    showToast(ok ? successMsg : "No se pudo copiar automáticamente");
+    return ok;
   } catch (_) {
     showToast("No se pudo copiar automáticamente");
+    return false;
   } finally {
     document.body.removeChild(ta);
   }
+}
+
+function buildGeminiExpediente() {
+  const thread = state.currentThread;
+  if (!thread) return "";
+
+  const project =
+    state.projects.find((p) => p.id === thread.project_id) ||
+    state.projects.find((p) => p.id === state.currentProjectId) ||
+    {};
+
+  const guardrailsMap = new Map((state.meta?.guardrails || []).map((g) => [g.id, g]));
+  const activeGuardrails = (thread.active_guardrails || [])
+    .map((id) => guardrailsMap.get(id))
+    .filter(Boolean);
+
+  const lines = [
+    "Actúa como Auditor Técnico Principal (cero complacencia). Audita la última respuesta de Antigravity frente al objetivo, guardarraíles e invariantes del proyecto, señala fallos ocultos o validaciones pendientes y dame el siguiente prompt acotado si hace falta.",
+    "",
+    "---",
+    "",
+    "## 1. Proyecto activo",
+    `- **Nombre:** ${project.name || thread.project_name || "(Sin proyecto)"}`,
+    `- **Stack y despliegue:** ${project.stack_summary || "(No especificado)"}`,
+    "",
+    "### Invariantes críticas",
+    (project.invariants_md || "(Sin invariantes registradas)").trim(),
+    "",
+    "## 2. Contexto del hilo y guardarraíles",
+    `- **Hilo:** ${thread.title || "(Sin título)"}`,
+    `- **Objetivo inicial:** ${(thread.initial_goal || "(No definido todavía)").trim()}`,
+    "",
+    "### Guardarraíles activados",
+    activeGuardrails.length
+      ? activeGuardrails.map((g) => `- ${g.icon} **${g.label}:** ${g.instruction}`).join("\n")
+      : "- (Ningún guardarraíl activado)",
+    "",
+    "## 3. Historial de turnos",
+  ];
+
+  const turns = thread.turns || [];
+  if (!turns.length) {
+    lines.push("_(Sin turnos guardados todavía en este hilo)_");
+  } else {
+    turns.forEach((turn) => {
+      const phaseLabel = turn.phase === "generate" ? "Fase 1 · Generador" : "Fase 2 · Doble Check";
+      lines.push("", `### Turno #${turn.turn_number} (${phaseLabel})`);
+
+      if (turn.phase === "generate" && turn.user_input) {
+        lines.push("**Petición del usuario:**", turn.user_input.trim(), "");
+      }
+
+      if (turn.generated_prompt) {
+        lines.push("**Prompt enviado a Antigravity:**", "```markdown", turn.generated_prompt.trim(), "```", "");
+      }
+
+      if (turn.antigravity_response) {
+        lines.push("**Respuesta de Antigravity:**", turn.antigravity_response.trim(), "");
+      }
+
+      if (turn.phase === "audit" && turn.audit_verdict_md) {
+        lines.push(`**Auditoría previa (${turn.audit_status || "sin estado"}):**`, turn.audit_verdict_md.trim(), "");
+      }
+
+      if (turn.phase === "audit" && turn.next_prompt) {
+        lines.push("**Siguiente prompt generado en auditoría previa:**", "```markdown", turn.next_prompt.trim(), "```", "");
+      }
+    });
+  }
+
+  // Si el usuario tiene un borrador pegado en la caja de Fase 2 sin enviar aún, incluirlo también
+  const draftPrompt = $("auditPromptUsed")?.value.trim();
+  const draftResponse = $("auditResponseInput")?.value.trim();
+  const draftNotes = $("auditUserNotes")?.value.trim();
+  if (draftResponse || draftPrompt) {
+    lines.push("", "### Borrador actual en Fase 2 (sin enviar aún)");
+    if (draftPrompt) {
+      lines.push("**Prompt enviado a Antigravity:**", "```markdown", draftPrompt, "```", "");
+    }
+    if (draftResponse) {
+      lines.push("**Respuesta de Antigravity pegada:**", draftResponse, "");
+    }
+    if (draftNotes) {
+      lines.push("**Notas adicionales:**", draftNotes, "");
+    }
+  }
+
+  return lines.join("\n").trim() + "\n";
 }
 
 // Compresión cliente en <canvas>: lado mayor 1600px, WebP calidad 0.80
@@ -794,6 +884,13 @@ function initEvents() {
       body: JSON.stringify({ title }),
     });
     await loadThreads();
+  });
+
+  $("btnExportGemini").addEventListener("click", async () => {
+    if (!state.currentThread) return;
+    const md = buildGeminiExpediente();
+    const turnsCount = (state.currentThread.turns || []).length;
+    await copyText(md, `📋 Expediente Gemini 4 copiado (${turnsCount} turno${turnsCount === 1 ? "" : "s"})`);
   });
 
   $("btnDeleteThread").addEventListener("click", async () => {

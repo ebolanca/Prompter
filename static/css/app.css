@@ -50,6 +50,16 @@ html, body {
 .btn-ghost:hover:not(:disabled) { background: var(--bg-card); border-color: var(--border); }
 .btn-danger { background: transparent; border-color: rgba(248, 81, 73, 0.4); color: #ff7b72; }
 .btn-danger:hover:not(:disabled) { background: rgba(248, 81, 73, 0.14); }
+.btn-export {
+  background: rgba(139, 92, 246, 0.14);
+  border-color: rgba(139, 92, 246, 0.5);
+  color: #ddd6fe;
+  white-space: nowrap;
+}
+.btn-export:hover:not(:disabled) {
+  background: rgba(139, 92, 246, 0.25);
+  border-color: rgba(167, 139, 250, 0.8);
+}
 .btn-sm { padding: 5px 10px; font-size: 12px; }
 .btn-xs { padding: 3px 8px; font-size: 12px; }
 .btn-full { width: 100%; }
@@ -193,7 +203,7 @@ textarea { resize: vertical; line-height: 1.45; }
   flex-direction: column;
   gap: 8px;
 }
-.thread-title-row { display: flex; align-items: center; gap: 10px; }
+.thread-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .thread-title-input {
   flex: 1;
   font-size: 15px;
