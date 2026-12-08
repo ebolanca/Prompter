@@ -374,13 +374,19 @@ function updateModelPlaceholder() {
 }
 
 async function loadProjects() {
-  state.projects = await api("/api/projects");
+  const projects = await api("/api/projects");
+  state.projects = projects.sort((a, b) => {
+    const aNew = a.slug === "nuevo-proyecto" ? 1 : 0;
+    const bNew = b.slug === "nuevo-proyecto" ? 1 : 0;
+    if (aNew !== bNew) return aNew - bNew;
+    return (a.name || "").localeCompare(b.name || "", "es", { sensitivity: "base" });
+  });
   const sel = $("projectSelect");
   sel.innerHTML = "";
   state.projects.forEach((p) => {
     const opt = document.createElement("option");
     opt.value = p.id;
-    opt.textContent = p.name;
+    opt.textContent = p.slug === "nuevo-proyecto" ? "+ Nuevo Proyecto" : p.name;
     sel.appendChild(opt);
   });
 

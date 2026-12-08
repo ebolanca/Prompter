@@ -1,5 +1,5 @@
 # Estado del Proyecto: Prompter
-> Última actualización: 2026-12-08 08:45 | Versión: v1.0.4 | Rama: main
+> Última actualización: 2026-12-08 08:48 | Versión: v1.0.5 | Rama: main
 
 ## 1. Resumen y Arquitectura (Estable)
 - **Propósito:** Microservicio web propio en Docker (OMEN) que actúa como Arquitecto de Prompts (Fase 1) y Auditor de Doble Check (Fase 2) con memoria por hilo y perfiles de proyecto editables.
@@ -16,7 +16,7 @@
 - 2026-12-07 (`v1.0.1`): Proyecto renombrado oficialmente a `Prompter` en GitHub (`ebolanca/Prompter`), MSI, OMEN (`/mnt/d/03_Trabajo/Prompter`, `/mnt/d/Docker/prompter`, `/home/roberto/data/prompter-db`) y `Dashboard_Global`.
 
 ## 3. Estado Actual (Prod / Local)
-- **Funcionando:** `v1.0.4` sincronizada en `main...origin/main`, desplegada y saludable (`healthy`) en OMEN (`prompter`, puerto `8088`), accesible por LAN (`http://192.168.1.39:8088`), Tailscale HTTPS (`https://portatil-omen.taila21332.ts.net:8443`) y desde `Dashboard_Global` (`http://portatil-omen:8088`). `/api/health` devuelve `1.0.4`, `/api/models` lista en vivo los modelos `3.5`/`4` vigentes desde Gemini API y SQLite cuenta con **15 perfiles de proyecto** activos (respaldados en `prompter_backup.db`). Backup diario SQLite `.backup()` en cron `04:15`.
+- **Funcionando:** `v1.0.5` sincronizada en `main...origin/main`, desplegada y saludable (`healthy`) en OMEN (`prompter`, puerto `8088`), accesible por LAN (`http://192.168.1.39:8088`), Tailscale HTTPS (`https://portatil-omen.taila21332.ts.net:8443`) y desde `Dashboard_Global` (`http://portatil-omen:8088`). `/api/health` devuelve `1.0.5`, `/api/models` lista en vivo los modelos `3.5`/`4` vigentes y SQLite cuenta con **15 perfiles de proyecto** ordenados alfabéticamente con `+ Nuevo Proyecto` al final (respaldados en `prompter_backup.db`). Backup diario SQLite `.backup()` en cron `04:15`.
 - **Errores conocidos / Deuda:** Ninguno registrado actualmente.
 
 ## 4. Próximos Pasos (Pendiente)
@@ -24,5 +24,5 @@
 
 ## 5. Última Sesión (Contexto de Reanudación)
 - **Hecho:**
-  - `v1.0.4`: Migrados modelos por defecto a `gemini-3.5-flash-lite` y añadido `GET /api/models` dinámico + versión unificada `1.0.4`; dados de alta 10 perfiles adicionales en SQLite OMEN (`Prompter`, `Alquileres`, `GestionRail`, `Horarios`, `Pedidos`, `Musica`, `Spam_Cleaner`, `Subastas`, `Drop`, `domotica-explorer`) alcanzando **15 proyectos** activos y ejecutado backup manual `backup_prompter_db.py` verificado (`15` perfiles en `prompter_backup.db`).
-- **Punto exacto donde se dejó:** Working tree limpio en `main` (`v1.0.4`) en MSI y OMEN; contenedor `prompter` operativo con 15 perfiles de proyecto respaldados y verificados.
+  - `v1.0.5`: Ordenación alfabética de proyectos en `GET /api/projects` y selector `#projectSelect` (`localeCompare` español) fijando `+ Nuevo Proyecto` al final de la lista; añadida regla obligatoria de lectura previa de `ESTADO_PROYECTO.md` en `invariants_md` de los 15 proyectos y actualizado backup SQLite.
+- **Punto exacto donde se dejó:** Working tree limpio en `main` (`v1.0.5`) en MSI y OMEN; contenedor `prompter` operativo con 15 perfiles ordenados alfabéticamente, respaldados y verificados.

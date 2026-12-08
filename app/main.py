@@ -297,7 +297,13 @@ async def list_projects():
     conn = await get_db()
     try:
         cur = await conn.execute(
-            "SELECT * FROM projects WHERE is_archived = 0 ORDER BY id ASC"
+            """
+            SELECT * FROM projects
+            WHERE is_archived = 0
+            ORDER BY CASE WHEN slug = 'nuevo-proyecto' THEN 1 ELSE 0 END ASC,
+                     LOWER(name) ASC,
+                     id ASC
+            """
         )
         rows = await cur.fetchall()
         return [_serialize_project(r) for r in rows]
